@@ -9,7 +9,7 @@ const wsServer = new WebSocketServer({ port: 8080 });
 let allSockets = {};
 
 wsServer.on("connection", (socket) => {
-  const socketId = randomUUID(); 
+  const socketId = randomUUID();
 
   socket.on("message", (message) => {
     const parsedMessage = JSON.parse(message);
@@ -24,7 +24,7 @@ wsServer.on("connection", (socket) => {
 
     if (parsedMessage.type === "chat") {
       let currentUserRoom = null;
-      
+
       for (const key in allSockets) {
         if (allSockets[key].socket === socket) {
           currentUserRoom = allSockets[key].room;
@@ -33,7 +33,10 @@ wsServer.on("connection", (socket) => {
       }
 
       for (const key in allSockets) {
-        if (allSockets[key].room === currentUserRoom) {
+        if (
+          allSockets[key].room === currentUserRoom &&
+          allSockets[key].socket !== socket
+        ) {
           allSockets[key].socket.send(parsedMessage.payload.message);
         }
       }
